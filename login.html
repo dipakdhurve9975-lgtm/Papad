@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Oyepapad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E63946;
+            --dark: #1D1D1F;
+            --light: #FDFBF7;
+            --gray: #F5F5F7;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.05);
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        h1 { font-family: 'Playfair Display'; font-size: 2rem; margin-bottom: 10px; }
+        p { color: #666; margin-bottom: 30px; font-size: 0.95rem; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: var(--gray);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        
+        input:focus { outline: none; background: white; border-color: var(--dark); }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .btn:hover { background: var(--primary); transform: translateY(-2px); }
+
+        .links { margin-top: 25px; font-size: 0.9rem; color: #666; }
+        .links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .links a:hover { text-decoration: underline; }
+        
+        .back-link { display: inline-block; margin-top: 20px; color: #999; text-decoration: none; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <h1>Welcome Back</h1>
+        <p>Login to satisfy your cravings.</p>
+        
+        <form onsubmit="handleLogin(event)">
+            <input type="tel" id="phone" placeholder="Phone Number" required autofocus>
+            
+            <input type="password" id="password" placeholder="Password" required>
+            
+            <button type="submit" class="btn" id="loginBtn">Sign In</button>
+        </form>
+
+        <div class="links">
+            New to Oyepapad? <a href="register.html">Create Account</a>
+        </div>
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // 1. Initialize Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGafKe4eZReNZKPHjDQJbzBIIEKlkKEEE",
+            authDomain: "papad-c9ff0.firebaseapp.com",
+            projectId: "papad-c9ff0",
+            storageBucket: "papad-c9ff0.firebasestorage.app",
+            messagingSenderId: "160239880128",
+            appId: "1:160239880128:web:984b7eacf3dc2a394dea25"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // 2. Login Logic
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('loginBtn');
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+
+            // Reconstruct the email using the phone number
+            const email = `${phone}@oyepapad.com`;
+
+            btn.innerText = "Signing In...";
+            btn.disabled = true;
+
+            try {
+                // Firebase Login
+                await auth.signInWithEmailAndPassword(email, password);
+                
+                // If successful, Firebase automatically handles the session
+                // We just redirect to the home page
+                window.location.href = "index.html";
+
+            } catch (error) {
+                console.error("Login Error:", error);
+                
+                let msg = "Invalid Phone Number or Password.";
+                if (error.code === 'auth/user-not-found') {
+                    msg = "Account not found. Please register first.";
+                } else if (error.code === 'auth/wrong-password') {
+                    msg = "Incorrect Password.";
+                }
+
+                alert(msg);
+                btn.innerText = "Sign In";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

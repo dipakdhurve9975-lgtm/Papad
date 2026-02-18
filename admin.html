@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Oyepapad • Admin HQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        @keyframes grow { from { height: 0; } }
+        .bar-animate { animation: grow 0.8s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 flex h-screen overflow-hidden selection:bg-red-100 selection:text-red-700">
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-20 flex-shrink-0" id="sidebar">
+        <div class="h-16 flex items-center px-6 border-b border-gray-100 justify-between">
+            <div class="flex items-center gap-2 text-red-600">
+                <iconify-icon icon="solar:fire-bold" width="24"></iconify-icon>
+                <span class="text-lg font-bold tracking-tight text-gray-900">Oyepapad.</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+            <div class="px-2 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Business</div>
+            
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-all group">
+                <iconify-icon icon="solar:widget-2-linear" width="18"></iconify-icon>
+                Dashboard
+            </button>
+            
+            <button onclick="switchTab('orders')" id="nav-orders" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-all group">
+                <iconify-icon icon="solar:bag-3-linear" width="18"></iconify-icon>
+                Orders
+            </button>
+
+            <div class="px-2 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Inventory</div>
+
+            <button onclick="switchTab('products')" id="nav-products" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-all group">
+                <iconify-icon icon="solar:box-linear" width="18"></iconify-icon>
+                Products
+            </button>
+
+            <div class="px-2 mt-6 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">System</div>
+
+            <button onclick="switchTab('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-all group">
+                <iconify-icon icon="solar:settings-linear" width="18"></iconify-icon>
+                Settings
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <div onclick="handleLogout()" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100 cursor-pointer hover:bg-red-50 hover:border-red-100 transition-colors group">
+                <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-bold text-xs ring-2 ring-white">OP</div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate group-hover:text-red-700">Admin</p>
+                    <p class="text-xs text-gray-500 truncate group-hover:text-red-500">Click to Log Out</p>
+                </div>
+                <iconify-icon icon="solar:logout-2-linear" class="text-gray-400 group-hover:text-red-500"></iconify-icon>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-8 flex-shrink-0 z-10">
+            <div class="flex items-center gap-3 md:hidden">
+                <span class="font-bold text-lg text-red-600">Oyepapad.</span>
+            </div>
+            
+            <div class="hidden md:flex flex-1 items-center gap-8">
+                <h1 id="pageTitle" class="text-xl font-bold tracking-tight text-gray-900">Dashboard</h1>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="openProductModal()" id="mainActionBtn" class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-lg shadow-gray-200 flex items-center gap-2 active:scale-95">
+                    <iconify-icon icon="solar:add-circle-bold" width="18"></iconify-icon>
+                    <span id="actionBtnText">Add Product</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 scroll-smooth bg-gray-50/50">
+            
+            <div id="statsBar" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-transform hover:-translate-y-1 duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-red-50 rounded-lg text-red-600"><iconify-icon icon="solar:wallet-money-linear" width="20"></iconify-icon></div>
+                        <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded">+12%</span>
+                    </div>
+                    <div class="text-2xl font-bold tracking-tight text-gray-900 mb-1" id="totalRev">₹0</div>
+                    <div class="text-xs font-medium text-gray-500">Total Revenue</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition-transform hover:-translate-y-1 duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-orange-50 rounded-lg text-orange-600"><iconify-icon icon="solar:bag-3-linear" width="20"></iconify-icon></div>
+                        <span class="text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded">Pending</span>
+                    </div>
+                    <div class="text-2xl font-bold tracking-tight text-gray-900 mb-1" id="pendingCount">0</div>
+                    <div class="text-xs font-medium text-gray-500">Active Orders</div>
+                </div>
+                 </div>
+
+            <div id="view-dashboard" class="section block space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-gray-900 mb-6">Sales Activity</h3>
+                    <div class="h-64 flex items-end justify-between gap-2 md:gap-4 px-2">
+                         <div class="flex flex-col items-center gap-2 w-full group"><div class="w-full bg-red-50 rounded-t-lg relative h-full flex items-end overflow-hidden"><div class="w-full bg-red-500 rounded-t-lg opacity-90 group-hover:opacity-100 transition-all bar-animate" style="height: 45%"></div></div><span class="text-xs text-gray-400">Mon</span></div>
+                         <div class="flex flex-col items-center gap-2 w-full group"><div class="w-full bg-red-50 rounded-t-lg relative h-full flex items-end overflow-hidden"><div class="w-full bg-red-500 rounded-t-lg opacity-90 group-hover:opacity-100 transition-all bar-animate" style="height: 75%"></div></div><span class="text-xs text-gray-400">Tue</span></div>
+                         <div class="flex flex-col items-center gap-2 w-full group"><div class="w-full bg-red-50 rounded-t-lg relative h-full flex items-end overflow-hidden"><div class="w-full bg-red-500 rounded-t-lg opacity-90 group-hover:opacity-100 transition-all bar-animate" style="height: 60%"></div></div><span class="text-xs text-gray-400">Wed</span></div>
+                         <div class="flex flex-col items-center gap-2 w-full group"><div class="w-full bg-red-50 rounded-t-lg relative h-full flex items-end overflow-hidden"><div class="w-full bg-red-500 rounded-t-lg opacity-90 group-hover:opacity-100 transition-all bar-animate" style="height: 85%"></div></div><span class="text-xs text-gray-400">Thu</span></div>
+                         <div class="flex flex-col items-center gap-2 w-full group"><div class="w-full bg-red-50 rounded-t-lg relative h-full flex items-end overflow-hidden"><div class="w-full bg-red-500 rounded-t-lg opacity-90 group-hover:opacity-100 transition-all bar-animate" style="height: 60%"></div></div><span class="text-xs text-gray-400">Fri</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-orders" class="section hidden space-y-4">
+                <div id="ordersList" class="grid gap-3"></div>
+            </div>
+
+            <div id="view-products" class="section hidden space-y-4">
+                <div id="productList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <div id="view-settings" class="section hidden max-w-2xl mx-auto space-y-6">
+                 <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div class="p-6 border-b border-gray-100">
+                        <h3 class="text-lg font-bold text-gray-900">Calculations</h3>
+                        <p class="text-sm text-gray-500">Configure how your checkout works.</p>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Delivery Fee (per KM)</label>
+                                <input type="number" id="settingFee" class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-3 py-2.5 text-sm font-medium outline-none focus:border-red-500 transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Free Delivery Above</label>
+                                <input type="number" id="settingFree" class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-3 py-2.5 text-sm font-medium outline-none focus:border-red-500 transition-all">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+                        <button onclick="saveSettings()" class="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-black transition-colors shadow-sm">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="productModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl transform scale-95 transition-transform duration-200 flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h2 class="text-lg font-bold text-gray-900">Add New Item</h2>
+                <button onclick="closeModal('productModal')" class="text-gray-400 hover:text-gray-600"><iconify-icon icon="solar:close-circle-linear" width="24"></iconify-icon></button>
+            </div>
+            
+            <div class="p-6 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Item Name (e.g. Chicken Biryani)</label>
+                    <input id="prodName" type="text" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-red-500 transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Select Store</label>
+                    <div class="relative">
+                        <select class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-red-500 appearance-none text-gray-600">
+                            <option>Main Kitchen (Default)</option>
+                            <option>Store 2</option>
+                        </select>
+                        <iconify-icon icon="solar:alt-arrow-down-linear" class="absolute right-4 top-3.5 text-gray-400 pointer-events-none"></iconify-icon>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-700 mb-1.5">Food Image</label>
+                    <div class="border border-dashed border-gray-300 rounded-lg p-2 bg-gray-50">
+                        <input id="prodImgFile" type="file" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gray-200 file:text-gray-700 hover:file:bg-gray-300 cursor-pointer">
+                    </div>
+                    <div class="mt-2 text-[10px] text-gray-400 text-center">- OR -</div>
+                    <input id="prodImgUrl" type="text" placeholder="Paste Image URL directly" class="mt-2 w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-xs outline-none focus:border-red-500">
+                </div>
+
+                <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                    <label class="block text-xs font-bold text-gray-500 mb-3 uppercase tracking-wider">Variants</label>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Half Plate Price</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-gray-400 text-sm">₹</span>
+                                <input id="priceHalf" type="number" placeholder="80" class="w-full bg-white border border-gray-200 rounded-lg pl-7 pr-3 py-2 text-sm outline-none focus:border-red-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Full Plate Price</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-gray-400 text-sm">₹</span>
+                                <input id="priceFull" type="number" placeholder="150" class="w-full bg-white border border-gray-200 rounded-lg pl-7 pr-3 py-2 text-sm outline-none focus:border-red-500">
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-2">Example: Half Plate ₹80, Full Plate ₹150</p>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-gray-100 bg-gray-50 rounded-b-2xl flex gap-3">
+                <button onclick="closeModal('productModal')" class="flex-1 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50">Cancel</button>
+                <button onclick="saveProduct()" id="saveBtn" class="flex-1 px-4 py-2.5 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 shadow-lg shadow-red-200">Save Item</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // 1. FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGafKe4eZReNZKPHjDQJbzBIIEKlkKEEE",
+            authDomain: "papad-c9ff0.firebaseapp.com",
+            projectId: "papad-c9ff0",
+            storageBucket: "papad-c9ff0.firebasestorage.app",
+            messagingSenderId: "160239880128",
+            appId: "1:160239880128:web:984b7eacf3dc2a394dea25"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // 2. ADMIN SECURITY CHECK
+        auth.onAuthStateChanged(user => {
+            // UPDATED EMAIL TO MATCH FIREBASE: admin@papad.com
+            if (!user || user.email !== "admin@papad.com") {
+                window.location.href = "admin-login.html";
+            } else {
+                // If logged in as admin, initialize real-time listeners
+                initRealtimeListeners();
+            }
+        });
+
+        function handleLogout() {
+            auth.signOut().then(() => window.location.href = "admin-login.html");
+        }
+
+        // 3. REAL-TIME DATA HANDLING
+        let products = [];
+        let orders = [];
+
+        function initRealtimeListeners() {
+            // Listen to Products (Real-time)
+            db.collection("products").onSnapshot((snapshot) => {
+                products = [];
+                snapshot.forEach((doc) => {
+                    products.push({ id: doc.id, ...doc.data() });
+                });
+                if (document.getElementById('view-products').style.display !== 'none') {
+                    renderProducts();
+                }
+            });
+
+            // Listen to Orders (Real-time, Newest First)
+            db.collection("orders").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+                orders = [];
+                snapshot.forEach((doc) => {
+                    orders.push({ id: doc.id, ...doc.data() });
+                });
+                if (document.getElementById('view-orders').style.display !== 'none') {
+                    renderOrders();
+                }
+                updateStats();
+            });
+        }
+
+        // 4. RENDER FUNCTIONS
+        function renderProducts() {
+            const container = document.getElementById('productList');
+            if(products.length === 0) {
+                container.innerHTML = '<div class="col-span-3 text-center text-gray-400 py-10">No products found. Add one!</div>';
+                return;
+            }
+            container.innerHTML = products.map(p => `
+                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all group">
+                    <div class="h-40 bg-gray-100 relative p-4 flex justify-center items-center overflow-hidden">
+                        <img src="${p.img}" class="h-full w-full object-cover rounded-lg group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold text-gray-900">${p.name}</h4>
+                        <div class="flex flex-col mt-2 gap-1 text-sm text-gray-600">
+                             <div class="flex justify-between border-b border-dashed border-gray-200 pb-1">
+                                <span>Half</span> <span class="font-bold text-gray-900">₹${p.priceHalf || '-'}</span>
+                             </div>
+                             <div class="flex justify-between pt-1">
+                                <span>Full</span> <span class="font-bold text-gray-900">₹${p.priceFull || '-'}</span>
+                             </div>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-gray-100 flex justify-end">
+                             <button onclick="deleteProduct('${p.id}')" class="text-xs text-red-500 hover:text-red-700 bg-red-50 border border-red-100 rounded px-2 py-1">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersList');
+            if(orders.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 py-10">No active orders.</div>';
+                return;
+            }
+            container.innerHTML = orders.map(o => `
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="flex items-center gap-4 w-full">
+                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-500 text-sm">${o.userName.charAt(0)}</div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-900">${o.userName}</span>
+                                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${o.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}">${o.status}</span>
+                            </div>
+                            <div class="text-sm text-gray-500">${o.items}</div>
+                            <div class="text-xs text-gray-400 mt-1">${new Date(o.timestamp).toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="text-right min-w-[100px]">
+                        <div class="text-lg font-bold text-gray-900">₹${o.total}</div>
+                        ${o.status === 'Pending' ? `<button class="text-xs text-red-600 font-bold hover:underline" onclick="markComplete('${o.id}')">Mark Done</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const revenue = orders.filter(o => o.status === 'Completed').reduce((sum, o) => sum + o.total, 0);
+            const pending = orders.filter(o => o.status === 'Pending').length;
+            document.getElementById('totalRev').innerText = `₹${revenue}`;
+            document.getElementById('pendingCount').innerText = pending;
+        }
+
+        // 5. CLOUDINARY UPLOAD & SAVE PRODUCT
+        async function saveProduct() {
+            const btn = document.getElementById('saveBtn');
+            const name = document.getElementById('prodName').value;
+            const priceHalf = document.getElementById('priceHalf').value;
+            const priceFull = document.getElementById('priceFull').value;
+            
+            const fileInput = document.getElementById('prodImgFile');
+            const urlInput = document.getElementById('prodImgUrl');
+            let finalImg = 'papad.png'; // Default image if none provided
+
+            if (!name) return showToast("Please enter a product name.", "error");
+
+            btn.innerText = "Saving...";
+            btn.disabled = true;
+
+            try {
+                // 1. Check file upload first
+                if (fileInput.files && fileInput.files[0]) {
+                    const formData = new FormData();
+                    formData.append('file', fileInput.files[0]);
+                    formData.append('upload_preset', 'papad.in'); // Your Cloudinary Preset
+                    formData.append('cloud_name', 'dqyvjpcet');   // Your Cloud Name
+
+                    const res = await fetch('https://api.cloudinary.com/v1_1/dqyvjpcet/image/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.secure_url) finalImg = data.secure_url;
+                } 
+                // 2. Check URL input second
+                else if (urlInput.value) {
+                    finalImg = urlInput.value;
+                }
+
+                // 3. Save to Firestore
+                await db.collection("products").add({
+                    name: name,
+                    priceHalf: priceHalf ? parseInt(priceHalf) : 0,
+                    priceFull: priceFull ? parseInt(priceFull) : 0,
+                    img: finalImg,
+                    timestamp: new Date().toISOString()
+                });
+
+                showToast("Product Added Successfully!");
+                closeModal('productModal');
+                
+                // Reset form
+                document.getElementById('prodName').value = '';
+                document.getElementById('priceHalf').value = '';
+                document.getElementById('priceFull').value = '';
+                document.getElementById('prodImgFile').value = '';
+                document.getElementById('prodImgUrl').value = '';
+
+            } catch (error) {
+                console.error("Save Error:", error);
+                showToast("Error saving product", "error");
+            } finally {
+                btn.innerText = "Save Item";
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteProduct(id) {
+            if(confirm("Delete this item?")) {
+                await db.collection("products").doc(id).delete();
+                showToast('Deleted');
+            }
+        }
+
+        function markComplete(id) {
+            db.collection("orders").doc(id).update({ status: 'Completed' });
+            showToast('Order Completed');
+        }
+
+        function saveSettings() {
+            const fee = document.getElementById('settingFee').value;
+            const freeAbove = document.getElementById('settingFree').value;
+            // You can save this to Firestore "settings" collection if needed
+            showToast('Settings Saved (Locally)');
+        }
+
+        // 6. UI UTILS
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(n => {
+                n.classList.remove('bg-red-50', 'text-red-600');
+                n.classList.add('text-gray-600');
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const nav = document.getElementById(`nav-${tab}`);
+            if (nav) {
+                nav.classList.remove('text-gray-600');
+                nav.classList.add('bg-red-50', 'text-red-600');
+            }
+            const btn = document.getElementById('mainActionBtn');
+            if(tab === 'products') btn.classList.remove('hidden');
+            else btn.classList.add('hidden');
+
+            if(tab === 'products') renderProducts();
+            if(tab === 'orders') renderOrders();
+        }
+
+        function openProductModal() {
+            const el = document.getElementById('productModal');
+            el.classList.remove('hidden');
+            setTimeout(() => { el.classList.remove('opacity-0'); el.querySelector('div').classList.remove('scale-95'); }, 10);
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('opacity-0');
+            el.querySelector('div').classList.add('scale-95');
+            setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 200);
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 bg-white px-4 py-3 rounded-xl shadow-lg border border-gray-100 transform translate-y-10 opacity-0 transition-all duration-300 min-w-[300px]`;
+            toast.innerHTML = `<iconify-icon icon="solar:check-circle-bold" class="text-emerald-500" width="24"></iconify-icon><div class="text-sm font-medium text-gray-800">${msg}</div>`;
+            c.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-10', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // Init
+        switchTab('dashboard');
+    </script>
+</body>
+</html>

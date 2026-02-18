@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Oyepapad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #E63946; --dark: #1D1D1F; --light: #FDFBF7; --gray: #F5F5F7; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            text-align: center;
+            color: var(--dark);
+        }
+
+        h1 { font-family: 'Playfair Display'; font-size: 2rem; margin-bottom: 10px; }
+        p { color: #666; margin-bottom: 30px; font-size: 0.95rem; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: var(--gray);
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        
+        input:focus { outline: none; background: white; border-color: var(--primary); }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .btn:hover { background: #c92a35; transform: translateY(-2px); }
+
+        .back-link { display: inline-block; margin-top: 20px; color: #999; text-decoration: none; font-size: 0.85rem; }
+        .back-link:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <h1>Admin Portal</h1>
+        <p>Secure access for store management.</p>
+        
+        <form onsubmit="handleAdminLogin(event)">
+            <input type="email" id="adminEmail" placeholder="admin@papad.com" required autofocus>
+            
+            <input type="password" id="adminPassword" placeholder="Password" required>
+            
+            <button type="submit" class="btn" id="loginBtn">Access Dashboard</button>
+        </form>
+
+        <a href="index.html" class="back-link">← Back to Website</a>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+const firebaseConfig = {
+    apiKey: "AIzaSyDGafKe4eZReNZKPHjDQJbzBIIEKlkKEEE",
+    authDomain: "papad-c9ff0.firebaseapp.com",
+    projectId: "papad-c9ff0",
+    storageBucket: "papad-c9ff0.firebasestorage.app",
+    messagingSenderId: "160239880128",
+    appId: "1:160239880128:web:984b7eacf3dc2a394dea25"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+// 🔥 AUTO REDIRECT IF ALREADY LOGGED IN
+auth.onAuthStateChanged((user) => {
+    if (user && user.email === "admin@papad.com") {
+        window.location.href = "admin.html";
+    }
+});
+
+async function handleAdminLogin(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('loginBtn');
+    const email = document.getElementById('adminEmail').value;
+    const password = document.getElementById('adminPassword').value;
+
+    const ADMIN_EMAIL = "admin@papad.com";
+
+    if (email !== ADMIN_EMAIL) {
+        alert("Access Denied! You are not an admin.");
+        return;
+    }
+
+    btn.innerText = "Verifying...";
+    btn.disabled = true;
+
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
+        window.location.href = "admin.html";
+    } catch (error) {
+        alert("Invalid Admin Credentials!");
+        btn.innerText = "Access Dashboard";
+        btn.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>
